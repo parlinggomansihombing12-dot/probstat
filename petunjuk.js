@@ -1,69 +1,10 @@
-/* ====== Petunjuk Penggunaan & Pelengkap Desain Probstat ====== */
+/* ====== Petunjuk Penggunaan Kalkulator Probstat ====== */
 (function () {
-  const PANDUAN_BAB = [
-    {
-      bab: 'Statistika deskriptif',
-      alat: [
-        {
-          id: 'desk',
-          nama: 'Pemusatan & penyebaran data',
-          ket: 'Gunakan untuk data mentah tunggal. Menghasilkan rata-rata, median, modus, jangkauan (R), Q1, Q3, IQR, serta varians dan simpangan baku (sampel & populasi).'
-        }
-      ]
-    },
-    {
-      bab: 'Peluang',
-      alat: [
-        {
-          id: 'komb',
-          nama: 'Permutasi & kombinasi',
-          ket: 'Pilih Permutasi (nPr) jika urutan diperhatikan (misal: jabatan ketua-sekretaris). Pilih Kombinasi (nCr) jika urutan tidak diperhatikan (misal: tim panitia).'
-        },
-        {
-          id: 'gab',
-          nama: 'Peluang kejadian A dan B',
-          ket: 'Masukkan P(A), P(B), dan irisan P(A ∩ B) bernilai 0 sampai 1 untuk mencari peluang gabungan P(A ∪ B), peluang bersyarat, dan cek saling bebas.'
-        },
-        {
-          id: 'bayes',
-          nama: 'Teorema Bayes',
-          ket: 'Digunakan untuk menghitung peluang penyebab A setelah suatu hasil/gejala B diketahui terjadi.'
-        }
-      ]
-    },
-    {
-      bab: 'Distribusi',
-      alat: [
-        {
-          id: 'binom',
-          nama: 'Distribusi binomial',
-          ket: 'Gunakan jika terdapat n percobaan saling bebas dengan peluang sukses p yang tetap pada setiap percobaan.'
-        },
-        {
-          id: 'poisson',
-          nama: 'Distribusi Poisson',
-          ket: 'Gunakan untuk menghitung peluang banyaknya kejadian dalam selang waktu atau ruang tertentu jika diketahui rata-rata kejadian (λ).'
-        },
-        {
-          id: 'normal',
-          nama: 'Distribusi normal',
-          ket: 'Mengubah nilai X menjadi skor baku Z menggunakan rata-rata (μ) dan simpangan baku (σ), lalu menghitung luas kurva kiri, kanan, atau di antara dua batas.'
-        }
-      ]
-    },
-    {
-      bab: 'Regresi',
-      alat: [
-        {
-          id: 'reg',
-          nama: 'Regresi & korelasi linear',
-          ket: 'Masukkan pasangan data X dan Y dengan jumlah yang sama untuk memperoleh persamaan Y = a + bX, koefisien korelasi (r), r², dan prediksi nilai Y.'
-        }
-      ]
-    }
-  ];
+  const htm = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const daftarSolver = typeof SOLVERS !== 'undefined' ? SOLVERS : [];
+  const jumlahJenis = daftarSolver.length || 7;
 
-  // 1. Tambahkan tombol Petunjuk Penggunaan di bagian Hero
+  // 1. Tombol Aksi di Hero Kalkulator
   const heroTeks = document.querySelector('#viewK .hero-teks');
   if (heroTeks) {
     heroTeks.insertAdjacentHTML('beforeend', `
@@ -79,25 +20,47 @@
     `);
   }
 
-  // 2. Tambahkan Section Petunjuk Penggunaan di bawah area kalkulator
+  // 2. Panduan Singkat (Collapsible) di atas area kalkulator
+  const slotSingkat = document.getElementById('slotPanduanSingkat');
+  if (slotSingkat) {
+    slotSingkat.innerHTML = `
+      <div class="wadah panduan-singkat-wrap">
+        <details class="soal">
+          <summary>
+            <div>
+              <span class="tag b2">Panduan Singkat</span>
+              <p class="teks" style="font-family: var(--ui); font-size: 0.98rem;">Klik untuk melihat petunjuk singkat penggunaan kalkulator</p>
+            </div>
+          </summary>
+          <div class="solusi">
+            <ol class="langkah">
+              <li><h3>Pilih jenis soal</h3><p>Klik salah satu dari ${jumlahJenis} topik pada menu navigasi sesuai bab materi Anda.</p></li>
+              <li><h3>Masukkan nilai</h3><p>Isi parameter soal. Pisahkan deret data dengan spasi atau koma, dan gunakan titik (.) untuk desimal pada deret data.</p></li>
+              <li><h3>Hitung atau coba contoh</h3><p>Tekan tombol "Hitung" untuk melihat jawaban dan langkahnya, atau tekan "Isi contoh" untuk simulasi otomatis.</p></li>
+            </ol>
+          </div>
+        </details>
+      </div>
+    `;
+  }
+
+  // 3. Panduan Lengkap & Tab Bab Dinamis di bawah Kalkulator
   const viewK = document.getElementById('viewK');
   if (viewK) {
     viewK.insertAdjacentHTML('beforeend', `
       <section class="wadah panduan-wrap" id="panduan-kalkulator" aria-label="Petunjuk penggunaan kalkulator">
         <div class="panduan-kartu">
           <div class="panduan-kepala">
-            <div>
-              <span class="panduan-tag">Panduan Pengguna</span>
-              <h2>Petunjuk Penggunaan Kalkulator Probstat</h2>
-              <p>Ikuti empat langkah berikut untuk menghitung soal probabilitas dan statistika lengkap dengan rumus dan tahapan substitusinya.</p>
-            </div>
+            <span class="panduan-tag">Panduan Pengguna</span>
+            <h2>Petunjuk Penggunaan Kalkulator Probstat</h2>
+            <p>Ikuti empat langkah berikut untuk menghitung soal probabilitas dan statistika lengkap dengan rumus dan tahapan substitusinya.</p>
           </div>
 
           <div class="panduan-grid">
             <article class="langkah-kartu">
               <span class="langkah-no">1</span>
               <h3>Pilih Jenis Kalkulator</h3>
-              <p>Klik salah satu dari 10 topik perhitungan pada panel navigasi di sebelah kiri sesuai bab materi soal Anda.</p>
+              <p>Klik salah satu dari ${jumlahJenis} topik perhitungan pada panel navigasi sesuai bab materi soal Anda.</p>
             </article>
             <article class="langkah-kartu">
               <span class="langkah-no">2</span>
@@ -111,18 +74,18 @@
             </article>
             <article class="langkah-kartu">
               <span class="langkah-no">4</span>
-              <h3>Pelajari Langkah & Hasil</h3>
-              <p>Lihat nilai akhir pada kotak gelap <b>Jawaban</b>, lalu ikuti linimasa <b>Langkah-langkah</b> di bawahnya untuk memahami prosesnya.</p>
+              <h3>Pelajari Langkah &amp; Hasil</h3>
+              <p>Lihat nilai akhir pada kotak gelap <b>Jawaban</b> (dapat disalin dengan tombol <b>Salin</b>), lalu ikuti linimasa <b>Langkah-langkah</b> di bawahnya.</p>
             </article>
           </div>
 
           <div class="aturan-box">
-            <h3>Aturan Penulisan Angka & Validasi Input</h3>
+            <h3>Aturan Penulisan Angka &amp; Validasi Input</h3>
             <ul class="aturan-list">
               <li><b>Tanda Desimal:</b> Pada kolom angka tunggal dapat menggunakan titik (<code>.</code>) atau koma (<code>,</code>). Khusus pada kolom deret data mentah, gunakan titik (<code>.</code>) untuk desimal.</li>
               <li><b>Pemisah Deret Data:</b> Pada menu <i>Statistika deskriptif</i> dan <i>Regresi linear</i>, pisahkan setiap angka dengan spasi, koma, titik koma, atau baris baru (<i>Enter</i>).</li>
               <li><b>Batas Nilai Peluang:</b> Nilai peluang seperti <code>P(A)</code>, <code>P(B)</code>, dan <code>p</code> harus berada di antara <code>0</code> hingga <code>1</code>, dengan <code>P(A ∩ B)</code> tidak melebihi <code>P(A)</code> maupun <code>P(B)</code>.</li>
-              <li><b>Integrasi Contoh Soal:</b> Pada menu <b>Contoh soal</b> di bilah atas, buka pembahasan soal lalu klik <b>Cek di kalkulator</b> untuk langsung menguji soal tersebut di kalkulator terkait.</li>
+              <li><b>Fitur Terintegrasi:</b> Gunakan menu <b>Tanya soal</b> untuk menyelesaikan soal cerita otomatis, atau buka pembahasan di <b>Contoh soal</b> lalu klik <b>Cek di kalkulator</b>.</li>
             </ul>
           </div>
 
@@ -135,22 +98,25 @@
       </section>
     `);
 
+    const grupBab = [...new Set(daftarSolver.map(s => s.g))];
     const tabWrap = document.getElementById('tabPanduanBab');
     const isiWrap = document.getElementById('isiPanduanBab');
     let aktifBab = 0;
 
     function renderBab() {
-      tabWrap.innerHTML = PANDUAN_BAB.map((item, idx) =>
-        `<button type="button" role="tab" aria-selected="${idx === aktifBab}" data-idx="${idx}">${item.bab}</button>`
+      if (!grupBab.length) return;
+      tabWrap.innerHTML = grupBab.map((bab, idx) =>
+        `<button type="button" role="tab" aria-selected="${idx === aktifBab}" data-idx="${idx}">${htm(bab)}</button>`
       ).join('');
 
-      isiWrap.innerHTML = PANDUAN_BAB[aktifBab].alat.map(a => `
+      const itemBab = daftarSolver.filter(s => s.g === grupBab[aktifBab]);
+      isiWrap.innerHTML = itemBab.map(s => `
         <div class="bab-item">
           <div>
-            <b>${a.nama}</b>
-            <span>${a.ket}</span>
+            <b>${htm(s.t)}</b>
+            <span>${htm(s.info)}</span>
           </div>
-          <a href="#${a.id}">Gunakan kalkulator →</a>
+          <a href="#${s.id}">Gunakan kalkulator →</a>
         </div>
       `).join('');
     }
@@ -165,7 +131,7 @@
     renderBab();
   }
 
-  // 3. Tambahkan Modal Bantuan Cepat & Footer Halaman
+  // 4. Modal Ringkasan Format & Footer
   document.body.insertAdjacentHTML('beforeend', `
     <dialog class="modal-panduan" id="modalPanduan">
       <div class="modal-isi">
@@ -174,18 +140,18 @@
           <button type="button" class="modal-tutup" id="tutupModalPanduan" aria-label="Tutup">&times;</button>
         </div>
         <ul class="aturan-list">
-          <li><b>Data deret (Statistika & Regresi):</b> Pisahkan dengan spasi atau koma, contoh: <code>60 72 75 80.5 90</code>.</li>
+          <li><b>Data deret (Statistika &amp; Regresi):</b> Pisahkan dengan spasi atau koma, contoh: <code>60 72 75 80.5 90</code>.</li>
           <li><b>Regresi linear:</b> Pastikan jumlah data pada kolom <code>X</code> dan <code>Y</code> sama (minimal 3 pasang data).</li>
           <li><b>Distribusi normal:</b> Jika memilih <code>P(a &lt; X &lt; b)</code>, pastikan nilai <code>b</code> lebih besar dari <code>a</code>.</li>
-          <li><b>Uji hipotesis & Interval kepercayaan:</b> Pilih <code>z</code> jika σ populasi diketahui, atau pilih <code>t</code> jika memakai simpangan baku sampel <code>s</code>.</li>
+          <li><b>Uji hipotesis &amp; Interval kepercayaan:</b> Pilih <code>z</code> jika σ populasi diketahui, atau pilih <code>t</code> jika memakai simpangan baku sampel <code>s</code>.</li>
         </ul>
       </div>
     </dialog>
 
     <footer class="kaki">
       <div class="wadah kaki-dalam">
-        <div><b>Probstat</b> — Kalkulator Probabilitas & Statistika Interaktif</div>
-        <div>Dilengkapi rumus, substitusi langkah demi langkah, dan bank contoh soal.</div>
+        <div><b>Probstat</b> — Kalkulator Probabilitas &amp; Statistika Interaktif</div>
+        <div>Dilengkapi rumus, substitusi langkah demi langkah, bank soal, dan asisten soal cerita.</div>
       </div>
     </footer>
   `);
